@@ -9,6 +9,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Preparar os arquivos do app
+        run: |
+          if [ -f app.zip ]; then
+            rm -rf www
+            mkdir www
+            unzip -q app.zip -d www
+            if [ ! -f www/index.html ]; then
+              IDX=$(find www -name index.html | head -n 1)
+              if [ -n "$IDX" ]; then
+                mv "$(dirname "$IDX")" /tmp/appfiles
+                rm -rf www
+                mv /tmp/appfiles www
+              fi
+            fi
+          elif [ -f app.html ]; then
+            mkdir -p www
+            cp app.html www/index.html
+          fi
+          test -f www/index.html || (echo "Nao achei o index.html" && exit 1)
       - uses: actions/setup-node@v4
         with:
           node-version: 20
